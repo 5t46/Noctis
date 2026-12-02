@@ -30,8 +30,12 @@ public sealed class PageDeck : Control
     public static readonly StyledProperty<object?> PageProperty =
         AvaloniaProperty.Register<PageDeck, object?>(nameof(Page));
 
-    /// <summary>Cached section views kept styled while hidden (the shown one included).</summary>
-    public const int MaxKept = 8;
+    /// <summary>Cached section views kept styled while hidden (the shown one included).
+    /// Raised from 8: dropping a kept section out of the logical tree leaks its style and
+    /// binding machinery on every evict/re-show cycle (issue #270 — hundreds of KB per
+    /// navigation, unbounded). The root sections are a fixed small set (one cached view per
+    /// view model type), so keeping them all is bounded and the drop path never runs.</summary>
+    public const int MaxKept = 32;
 
     /// <summary>Off: every page leaves the tree when another shows, as with the ContentControl
     /// (the benchmark's "before"). Internal for tests.</summary>

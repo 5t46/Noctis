@@ -227,14 +227,17 @@ public class PageDeckTests
     [AvaloniaFact]
     public void KeptSections_AreCapped_LeastRecentlyShownLeavesFirst()
     {
-        // One view model type (and cached view) per section: Slot<byte>, Slot<sbyte>, ...
+        // One view model type (and cached view) per section. The13 flat Slot<> types ran out
+        // once MaxKept grew past 10, so nest wrappers instead: Slot<byte>, Slot<Slot<byte>>, ...
         var count = PageDeck.MaxKept + 3;
         var views = new List<Control>();
         var pages = new List<object>();
         var map = new Dictionary<Type, Func<Control>>();
         for (var i = 0; i < count; i++)
         {
-            var type = typeof(Slot<>).MakeGenericType(SlotTypes[i]);
+            var type = typeof(Slot<byte>);
+            for (var j = 0; j < i; j++)
+                type = typeof(Slot<>).MakeGenericType(type);
             var view = new UserControl();
             views.Add(view);
             map[type] = () => view;
