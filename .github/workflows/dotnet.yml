@@ -6,6 +6,7 @@ name: Build
 # "refresh release data" commits, which land on main every time a download
 # count moves.
 on:
+  workflow_dispatch:
   push:
     branches: [main, cross-platform]
     paths-ignore:
